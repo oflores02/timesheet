@@ -5,320 +5,422 @@
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#09090b">
 <title>Timesheet</title>
 <style>
+:root {
+  --bg: #09090b;
+  --card: #111114;
+  --card-2: #16161a;
+  --field: #0c0c0f;
+  --line: rgba(255,255,255,0.07);
+  --line-2: rgba(255,255,255,0.12);
+  --text: #ededf0;
+  --mute: #8b8b95;
+  --dim: #5a5a64;
+  --accent: #818cf8;
+  --accent-soft: rgba(129,140,248,0.14);
+  --money: #34d399;
+  --money-soft: rgba(52,211,153,0.12);
+  --warn: #fb923c;
+  --bad: #f87171;
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
 
+html { background: var(--bg); }
+
 body {
-  background: #111;
-  color: #f0ede6;
-  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
-  padding: 20px 14px 60px;
+  background:
+    radial-gradient(900px 420px at 50% -120px, rgba(129,140,248,0.13), transparent 70%),
+    var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Helvetica Neue", Arial, sans-serif;
   font-size: 16px;
-  line-height: 1.4;
+  line-height: 1.45;
+  min-height: 100vh;
+  padding: 28px 16px 72px;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap { max-width: 520px; margin: 0 auto; }
+
+/* ── Header ───────────────────────────── */
+.eyebrow {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 6px;
 }
 
 h1 {
-  font-size: 28px;
-  font-weight: 900;
-  color: #c8f04c;
-  letter-spacing: -0.5px;
-}
-
-.top-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #2a2a2a;
-}
-
-.rate-wrap {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.rate-wrap label {
-  font-size: 12px;
-  color: #888;
-  font-weight: 600;
-  letter-spacing: 1px;
-}
-.rate-wrap input {
-  background: #222;
-  border: 1px solid #333;
-  color: #f0c84c;
-  font-size: 16px;
+  font-size: 30px;
   font-weight: 700;
-  width: 76px;
-  padding: 6px 8px;
-  border-radius: 6px;
-  text-align: right;
-  font-family: inherit;
+  letter-spacing: -0.8px;
+  margin-bottom: 18px;
 }
-.rate-wrap input:focus { outline: none; border-color: #f0c84c; }
 
-.week-row {
-  display: flex;
-  align-items: center;
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 10px;
   margin-bottom: 10px;
 }
-.week-row label {
-  font-size: 11px;
-  color: #888;
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
+
+.pill {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 14px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  transition: border-color .15s;
 }
-.week-row input {
-  background: #222;
-  border: 1px solid #333;
-  color: #f0ede6;
-  font-size: 16px;
-  padding: 6px 10px;
-  border-radius: 6px;
+.pill:focus-within { border-color: var(--accent); }
+
+.pill label {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+  color: var(--mute);
+}
+
+.pill input {
+  background: transparent;
+  border: none;
+  color: var(--text);
   font-family: inherit;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+  width: 100%;
+  padding: 0;
+  -webkit-appearance: none;
+  appearance: none;
   color-scheme: dark;
 }
+.pill input:focus { outline: none; }
+.pill.wide { grid-column: 1 / -1; }
+.pill.wide input { font-size: 17px; }
 
 .hint {
   font-size: 12px;
-  color: #666;
-  margin-bottom: 18px;
+  color: var(--dim);
+  margin: 6px 2px 18px;
 }
-.hint b { color: #f0c84c; font-weight: 600; }
+.hint b { color: var(--mute); font-weight: 600; }
 
-/* saved badge */
 .saved-badge {
-  display: inline-block;
+  position: fixed;
+  top: 14px;
+  right: 14px;
   font-size: 11px;
-  color: #4cf06e;
-  background: #1a2e1a;
-  border: 1px solid #2a4a2a;
-  border-radius: 20px;
-  padding: 2px 10px;
-  margin-bottom: 14px;
+  font-weight: 600;
+  color: var(--money);
+  background: var(--money-soft);
+  border: 1px solid rgba(52,211,153,0.25);
+  border-radius: 999px;
+  padding: 4px 11px;
   opacity: 0;
-  transition: opacity 0.4s;
+  transition: opacity .35s;
+  pointer-events: none;
+  z-index: 50;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
 }
 .saved-badge.show { opacity: 1; }
 
+/* ── Day cards ────────────────────────── */
 .card {
-  background: #1a1a1a;
-  border: 1px solid #2a2a2a;
-  border-radius: 12px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 18px;
   margin-bottom: 12px;
   overflow: hidden;
 }
 
 .card-head {
-  background: #222;
-  padding: 10px 14px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid #2a2a2a;
+  padding: 13px 16px 4px;
 }
 
 .day-name {
-  font-size: 15px;
-  font-weight: 800;
-  color: #c8f04c;
-  letter-spacing: 1px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  color: var(--text);
 }
 
 .day-pay {
-  font-size: 14px;
-  font-weight: 700;
-  color: #4cf06e;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
 }
+.day-pay.on { color: var(--money); }
 
 .card-body {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  padding: 12px 14px;
+  padding: 10px 16px 12px;
 }
 
 .field label {
   display: block;
   font-size: 10px;
-  color: #666;
-  font-weight: 700;
-  letter-spacing: 1px;
+  font-weight: 600;
+  letter-spacing: 1.1px;
   text-transform: uppercase;
+  color: var(--dim);
   margin-bottom: 5px;
 }
 
-.field input {
+.field input, .field select {
   width: 100%;
-  background: #222;
-  border: 1px solid #333;
-  color: #f0ede6;
+  background: var(--field);
+  border: 1px solid var(--line);
+  color: var(--text);
   font-size: 16px;
-  padding: 8px 10px;
-  border-radius: 6px;
   font-family: inherit;
+  padding: 10px 12px;
+  border-radius: 11px;
   -webkit-appearance: none;
   appearance: none;
+  transition: border-color .15s, box-shadow .15s;
 }
-.field input:focus { outline: none; border-color: #666; }
-.field input.bad { border-color: #f04c4c !important; }
+.field input::placeholder { color: #3b3b44; }
+.field input:focus, .field select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+.field input.bad, .field select.bad { border-color: var(--bad) !important; }
+
+.field select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238b8b95' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  padding-right: 32px;
+  cursor: pointer;
+  color-scheme: dark;
+}
+.field select.empty { color: #4a4a54; }
+.field select option { background: #16161a; color: #ededf0; }
 
 .card-foot {
-  padding: 0 14px 10px;
-  font-size: 12px;
   display: flex;
   justify-content: space-between;
+  gap: 8px;
+  padding: 0 16px 13px;
+  font-size: 12px;
+  min-height: 12px;
 }
-.card-foot .worked { color: #888; }
-.card-foot .errmsg { color: #f04c4c; }
+.card-foot .worked { color: var(--mute); }
+.card-foot .errmsg { color: var(--bad); }
+.card-foot:empty { display: none; }
 
+/* ── Summary ──────────────────────────── */
 .summary {
-  background: #1a1a1a;
-  border: 1.5px solid #c8f04c;
-  border-radius: 12px;
-  padding: 14px 16px;
-  margin-bottom: 14px;
+  background: linear-gradient(180deg, var(--card-2), var(--card));
+  border: 1px solid var(--line-2);
+  border-radius: 20px;
+  padding: 18px 18px 18px;
+  margin: 18px 0 14px;
 }
 
 .sum-title {
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
   text-transform: uppercase;
-  color: #666;
-  margin-bottom: 10px;
+  color: var(--mute);
+  margin-bottom: 8px;
 }
 
 .sum-row {
   display: flex;
   justify-content: space-between;
-  font-size: 13px;
-  color: #aaa;
-  padding: 5px 0;
-  border-bottom: 1px solid #2a2a2a;
+  align-items: baseline;
+  font-size: 14px;
+  color: var(--mute);
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
 }
-.sum-row:last-of-type { border-bottom: none; }
-.sum-row .val { color: #4cf06e; font-weight: 600; }
+.sum-row .val { color: var(--text); font-weight: 500; }
+.sum-row:last-child { border-bottom: none; }
 
-.sum-total {
+.sum-rule { height: 1px; background: var(--line-2); margin: 10px 0 4px; }
+
+.sum-line {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 2px solid #c8f04c;
+  padding: 7px 0;
+  font-size: 14px;
+  color: var(--mute);
+  font-variant-numeric: tabular-nums;
 }
-.sum-total .lbl {
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
+.sum-line .val { color: var(--text); font-weight: 600; }
+.sum-line.cut .val { color: var(--warn); }
+
+.sum-net {
+  margin-top: 10px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--money-soft);
+  border: 1px solid rgba(52,211,153,0.22);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.sum-net .lbl {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
   text-transform: uppercase;
+  color: var(--money);
 }
-.sum-total .big {
-  font-size: 26px;
-  font-weight: 900;
-  color: #4cf06e;
-  letter-spacing: -0.5px;
+.sum-net .big {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+  color: var(--money);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Actions ──────────────────────────── */
+.opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--mute);
+  margin: 0 2px 12px;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.opt input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
 }
 
 .btn-row {
   display: grid;
   grid-template-columns: 1fr auto;
   gap: 10px;
-  margin-bottom: 0;
 }
 
 .copy-btn {
-  background: #c8f04c;
-  color: #111;
+  background: var(--accent);
+  color: #0b0b14;
   border: none;
-  border-radius: 10px;
-  font-size: 16px;
-  font-weight: 800;
-  letter-spacing: 0.5px;
-  padding: 15px;
-  cursor: pointer;
+  border-radius: 14px;
   font-family: inherit;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  padding: 16px;
+  cursor: pointer;
+  transition: transform .1s, filter .15s, background .2s;
 }
-.copy-btn:active { background: #a8d030; }
-.copy-btn.ok { background: #4cf06e; }
+.copy-btn:active { transform: scale(0.985); filter: brightness(0.92); }
+.copy-btn.ok { background: var(--money); }
 
 .reset-btn {
-  background: #222;
-  color: #888;
-  border: 1px solid #333;
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 700;
-  padding: 15px 16px;
-  cursor: pointer;
+  background: transparent;
+  color: var(--mute);
+  border: 1px solid var(--line-2);
+  border-radius: 14px;
   font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 16px 18px;
+  cursor: pointer;
   white-space: nowrap;
+  transition: color .15s, border-color .15s;
 }
-.reset-btn:active { background: #2a2a2a; color: #f04c4c; border-color: #f04c4c; }
+.reset-btn:active { color: var(--bad); border-color: var(--bad); }
 
 .toast {
   position: fixed;
-  bottom: 30px;
+  bottom: 28px;
   left: 50%;
-  transform: translateX(-50%) translateY(20px);
-  background: #c8f04c;
-  color: #111;
-  font-weight: 800;
-  font-size: 14px;
-  padding: 10px 24px;
-  border-radius: 30px;
+  transform: translateX(-50%) translateY(16px);
+  background: rgba(237,237,240,0.96);
+  color: #0b0b0f;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 999px;
   opacity: 0;
-  transition: all 0.25s;
+  transition: opacity .25s, transform .25s;
   pointer-events: none;
   white-space: nowrap;
   z-index: 99;
-  font-family: inherit;
 }
 .toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
+<div class="wrap">
 
-<div class="top-row">
-  <h1>TIMESHEET</h1>
-  <div class="rate-wrap">
-    <label>$/HR</label>
-    <input type="number" id="rate" value="32" min="1" step="0.5" inputmode="decimal">
+  <div class="eyebrow">Weekly</div>
+  <h1>Timesheet</h1>
+
+  <div class="controls">
+    <div class="pill">
+      <label for="rate">Rate $/hr</label>
+      <input type="number" id="rate" value="32" min="1" step="0.5" inputmode="decimal">
+    </div>
+    <div class="pill">
+      <label for="pct">Reduction %</label>
+      <input type="number" id="pct" value="13" min="0" max="100" step="0.5" inputmode="decimal">
+    </div>
+    <div class="pill wide">
+      <label for="weekOf">Week of</label>
+      <input type="date" id="weekOf">
+    </div>
   </div>
-</div>
 
-<div class="week-row">
-  <label>Week of</label>
-  <input type="date" id="weekOf">
-</div>
+  <div class="saved-badge" id="savedBadge">✓ Saved</div>
 
-<p class="hint">Times: <b>8</b> or <b>8:30</b> &nbsp;|&nbsp; PM use 24hr: <b>17:00</b> = 5pm</p>
+  <div id="cards"></div>
 
-<div class="saved-badge" id="savedBadge">✓ Saved</div>
-
-<div id="cards"></div>
-
-<div class="summary">
-  <div class="sum-title">Weekly Summary</div>
-  <div id="sumRows"></div>
-  <div class="sum-total">
-    <span class="lbl">Total Earned</span>
-    <span class="big" id="totalPay">$0.00</span>
+  <div class="summary">
+    <div class="sum-title">Weekly Summary</div>
+    <div id="sumRows"></div>
+    <div class="sum-rule"></div>
+    <div class="sum-line"><span>Total hours</span><span class="val" id="totalHrs">0h</span></div>
+    <div class="sum-line"><span>Gross total</span><span class="val" id="grossPay">$0.00</span></div>
+    <div class="sum-line cut"><span id="cutLbl">13% reduction</span><span class="val" id="cutAmt">−$0.00</span></div>
+    <div class="sum-net">
+      <span class="lbl" id="netLbl">After 13%</span>
+      <span class="big" id="netPay">$0.00</span>
+    </div>
   </div>
-</div>
 
-<div class="btn-row">
-  <button class="copy-btn" id="copyBtn" onclick="doCopy()">&#x2398; COPY HOURS TEXT</button>
-  <button class="reset-btn" onclick="doReset()">RESET WEEK</button>
+  <label class="opt">
+    <input type="checkbox" id="inclPay">
+    Include pay totals in copied text
+  </label>
+
+  <div class="btn-row">
+    <button class="copy-btn" id="copyBtn" onclick="doCopy()">Copy hours text</button>
+    <button class="reset-btn" onclick="doReset()">Reset week</button>
+  </div>
+
 </div>
 
 <div class="toast" id="toast"></div>
@@ -335,7 +437,8 @@ var DAYS = [
 var STORE_KEY = 'timesheet_v1';
 var saveTimer = null;
 
-// Set default monday
+function $(id) { return document.getElementById(id); }
+
 function getMonday() {
   var now = new Date();
   var wd = now.getDay();
@@ -346,8 +449,52 @@ function getMonday() {
   return mon.getFullYear() + '-' + mm + '-' + dd;
 }
 
+// Dropdown options: times every 30 min, lunch 30 min or 1 hr
+function label12(mins) {
+  var h24 = Math.floor(mins/60), m = mins%60;
+  var ap = h24>=12?'PM':'AM', h = h24%12||12;
+  return h + ':' + (m<10?'0':'') + m + ' ' + ap;
+}
+
+function buildTimeOpts(startMin, endMin) {
+  var html = '<option value="">Select</option>';
+  for (var t = startMin; t <= endMin; t += 30) {
+    var h = Math.floor(t/60), m = t % 60;
+    html += '<option value="' + (h<10?'0':'') + h + ':' + (m<10?'0':'') + m + '">' + label12(t) + '</option>';
+  }
+  return html;
+}
+
+var IN_OPTS  = buildTimeOpts(4*60, 12*60);    // 4:00 AM – 12:00 PM
+var OUT_OPTS = buildTimeOpts(10*60, 20*60);   // 10:00 AM – 8:00 PM
+
+var LUNCH_OPTS =
+  '<option value="30" selected>30 min</option>' +
+  '<option value="60">1 hr</option>';
+
+// Sets a dropdown even if an older saved value isn't one of the 30-min options
+function setSel(id, val) {
+  var el = $(id);
+  val = String(val);
+  for (var i = 0; i < el.options.length; i++) {
+    if (el.options[i].value === val) { el.value = val; return; }
+  }
+  if (val === '') { el.value = ''; return; }
+  var o = document.createElement('option');
+  o.value = val;
+  if (id.indexOf('lunch') === 0) {
+    o.textContent = val + ' min';
+  } else {
+    var t = parseT(val);
+    if (t === null) { el.value = ''; return; }
+    o.textContent = label12(t);
+  }
+  el.appendChild(o);
+  el.value = val;
+}
+
 // Build cards
-var container = document.getElementById('cards');
+var container = $('cards');
 for (var i = 0; i < DAYS.length; i++) {
   var d = DAYS[i];
   var div = document.createElement('div');
@@ -358,38 +505,42 @@ for (var i = 0; i < DAYS.length; i++) {
       '<span class="day-pay" id="pay-' + d.k + '">—</span>' +
     '</div>' +
     '<div class="card-body">' +
-      '<div class="field"><label>Time In</label><input type="text" inputmode="decimal" id="in-' + d.k + '" placeholder="8:00" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>' +
-      '<div class="field"><label>Time Out</label><input type="text" inputmode="decimal" id="out-' + d.k + '" placeholder="17:00" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>' +
-      '<div class="field"><label>Lunch (min)</label><input type="number" inputmode="numeric" id="lunch-' + d.k + '" value="30" min="0" max="180" step="5"></div>' +
+      '<div class="field"><label>Time in</label><select id="in-' + d.k + '" class="empty">' + IN_OPTS + '</select></div>' +
+      '<div class="field"><label>Time out</label><select id="out-' + d.k + '" class="empty">' + OUT_OPTS + '</select></div>' +
+      '<div class="field"><label>Lunch</label><select id="lunch-' + d.k + '">' + LUNCH_OPTS + '</select></div>' +
       '<div class="field"><label>Location</label><input type="text" id="loc-' + d.k + '" placeholder="Office" autocomplete="off"></div>' +
     '</div>' +
     '<div class="card-foot"><span class="worked" id="hrs-' + d.k + '"></span><span class="errmsg" id="err-' + d.k + '"></span></div>';
   container.appendChild(div);
   (function(dk) {
-    document.getElementById('in-'+dk).addEventListener('input', onInput);
-    document.getElementById('out-'+dk).addEventListener('input', onInput);
-    document.getElementById('lunch-'+dk).addEventListener('input', onInput);
-    document.getElementById('loc-'+dk).addEventListener('input', onInput);
+    $('in-'+dk).addEventListener('change', onInput);
+    $('out-'+dk).addEventListener('change', onInput);
+    $('lunch-'+dk).addEventListener('change', onInput);
+    $('loc-'+dk).addEventListener('input', onInput);
   })(d.k);
 }
 
-document.getElementById('rate').addEventListener('input', onInput);
-document.getElementById('weekOf').addEventListener('input', onInput);
+$('rate').addEventListener('input', onInput);
+$('pct').addEventListener('input', onInput);
+$('weekOf').addEventListener('input', onInput);
+$('inclPay').addEventListener('change', onInput);
 
-// ── Storage ──────────────────────────────────────────
+// ── Storage ──────────────────────────────
 function saveData() {
   var data = {
-    rate: document.getElementById('rate').value,
-    weekOf: document.getElementById('weekOf').value,
+    rate: $('rate').value,
+    pct: $('pct').value,
+    inclPay: $('inclPay').checked,
+    weekOf: $('weekOf').value,
     days: {}
   };
   for (var i = 0; i < DAYS.length; i++) {
     var k = DAYS[i].k;
     data.days[k] = {
-      inn:   document.getElementById('in-'+k).value,
-      out:   document.getElementById('out-'+k).value,
-      lunch: document.getElementById('lunch-'+k).value,
-      loc:   document.getElementById('loc-'+k).value
+      inn:   $('in-'+k).value,
+      out:   $('out-'+k).value,
+      lunch: $('lunch-'+k).value,
+      loc:   $('loc-'+k).value
     };
   }
   try {
@@ -401,58 +552,53 @@ function saveData() {
 function loadData() {
   try {
     var raw = localStorage.getItem(STORE_KEY);
-    if (!raw) {
-      document.getElementById('weekOf').value = getMonday();
-      return;
-    }
+    if (!raw) { $('weekOf').value = getMonday(); return; }
     var data = JSON.parse(raw);
-    if (data.rate) document.getElementById('rate').value = data.rate;
-    if (data.weekOf) document.getElementById('weekOf').value = data.weekOf;
-    else document.getElementById('weekOf').value = getMonday();
+    if (data.rate) $('rate').value = data.rate;
+    if (data.pct !== undefined && data.pct !== '') $('pct').value = data.pct;
+    $('inclPay').checked = !!data.inclPay;
+    $('weekOf').value = data.weekOf || getMonday();
     if (data.days) {
       for (var i = 0; i < DAYS.length; i++) {
         var k = DAYS[i].k;
         if (data.days[k]) {
-          document.getElementById('in-'+k).value    = data.days[k].inn   || '';
-          document.getElementById('out-'+k).value   = data.days[k].out   || '';
-          document.getElementById('lunch-'+k).value = data.days[k].lunch !== undefined ? data.days[k].lunch : '30';
-          document.getElementById('loc-'+k).value   = data.days[k].loc   || '';
+          setSel('in-'+k,    data.days[k].inn   || '');
+          setSel('out-'+k,   data.days[k].out   || '');
+          setSel('lunch-'+k, data.days[k].lunch !== undefined && data.days[k].lunch !== '' ? data.days[k].lunch : '30');
+          $('loc-'+k).value = data.days[k].loc || '';
         }
       }
     }
   } catch(e) {
-    document.getElementById('weekOf').value = getMonday();
+    $('weekOf').value = getMonday();
   }
 }
 
 function showSaved() {
-  var b = document.getElementById('savedBadge');
+  var b = $('savedBadge');
   b.classList.add('show');
   clearTimeout(saveTimer);
-  saveTimer = setTimeout(function(){ b.classList.remove('show'); }, 2000);
+  saveTimer = setTimeout(function(){ b.classList.remove('show'); }, 1800);
 }
 
-function onInput() {
-  calc();
-  saveData();
-}
+function onInput() { calc(); saveData(); }
 
 function doReset() {
-  if (!confirm('Clear all this week\'s data?')) return;
+  if (!confirm('Clear all of this week\'s data?')) return;
   for (var i = 0; i < DAYS.length; i++) {
     var k = DAYS[i].k;
-    document.getElementById('in-'+k).value    = '';
-    document.getElementById('out-'+k).value   = '';
-    document.getElementById('lunch-'+k).value = '30';
-    document.getElementById('loc-'+k).value   = '';
+    $('in-'+k).value    = '';
+    $('out-'+k).value   = '';
+    $('lunch-'+k).value = '30';
+    $('loc-'+k).value   = '';
   }
-  document.getElementById('weekOf').value = getMonday();
+  $('weekOf').value = getMonday();
   saveData();
   calc();
   toast('Week cleared');
 }
 
-// ── Calc ──────────────────────────────────────────────
+// ── Helpers ──────────────────────────────
 function parseT(s) {
   if (!s) return null;
   s = s.trim().replace(/[^0-9:]/g,'');
@@ -482,94 +628,139 @@ function toHrs(mins) {
   return m===0 ? h+'h' : h+'h '+m+'m';
 }
 
-function calc() {
-  var rate = parseFloat(document.getElementById('rate').value)||0;
-  var weekTotal = 0;
-  var rows = '';
-
-  for (var i=0; i<DAYS.length; i++) {
-    var d = DAYS[i];
-    var inv   = document.getElementById('in-'+d.k).value;
-    var outv  = document.getElementById('out-'+d.k).value;
-    var lunch = parseInt(document.getElementById('lunch-'+d.k).value)||0;
-    var payEl = document.getElementById('pay-'+d.k);
-    var hrsEl = document.getElementById('hrs-'+d.k);
-    var errEl = document.getElementById('err-'+d.k);
-    var inEl  = document.getElementById('in-'+d.k);
-    var outEl = document.getElementById('out-'+d.k);
-
-    inEl.classList.remove('bad');
-    outEl.classList.remove('bad');
-    errEl.textContent = '';
-    payEl.textContent = '—';
-    hrsEl.textContent = '';
-
-    if (!inv.trim() && !outv.trim()) continue;
-
-    var inM = parseT(inv), outM = parseT(outv);
-    if (inv.trim() && inM===null) { inEl.classList.add('bad'); errEl.textContent='Check time in'; continue; }
-    if (outv.trim() && outM===null) { outEl.classList.add('bad'); errEl.textContent='Check time out'; continue; }
-    if (inM!==null && outM!==null) {
-      if (outM<=inM) { outEl.classList.add('bad'); errEl.textContent='Out before in'; continue; }
-      var worked = outM-inM-lunch;
-      if (worked<=0) { errEl.textContent='Check lunch'; continue; }
-      var earned = (worked/60)*rate;
-      weekTotal += earned;
-      payEl.textContent = '$'+earned.toFixed(2);
-      hrsEl.textContent = toHrs(worked)+' worked';
-      rows += '<div class="sum-row"><span>'+d.name+'</span><span class="val">'+toHrs(worked)+' = $'+earned.toFixed(2)+'</span></div>';
-    }
-  }
-
-  document.getElementById('sumRows').innerHTML = rows;
-  document.getElementById('totalPay').textContent = '$'+weekTotal.toFixed(2);
+function money(n) {
+  return '$' + n.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 }
 
-function doCopy() {
-  var lines = [], totalMins = 0;
-  for (var i=0; i<DAYS.length; i++) {
+function pctLabel() {
+  var p = parseFloat($('pct').value);
+  if (isNaN(p)) p = 0;
+  return (Math.round(p * 100) / 100) + '%';
+}
+
+// Walks every day and returns the totals used by both the screen and the copy text
+function compute() {
+  var rate = parseFloat($('rate').value) || 0;
+  var pct  = parseFloat($('pct').value);
+  if (isNaN(pct)) pct = 0;
+  var res = { days: [], totalMins: 0, gross: 0, cut: 0, net: 0, pct: pct, rate: rate };
+
+  for (var i = 0; i < DAYS.length; i++) {
     var d = DAYS[i];
-    var inv   = document.getElementById('in-'+d.k).value;
-    var outv  = document.getElementById('out-'+d.k).value;
-    var lunch = parseInt(document.getElementById('lunch-'+d.k).value)||0;
-    var loc   = document.getElementById('loc-'+d.k).value.trim();
-    var inM = parseT(inv), outM = parseT(outv);
-    if (inM!==null && outM!==null && outM>inM) {
-      totalMins += outM-inM-lunch;
-      lines.push(d.s+' '+to12(inM)+'-'+to12(outM)+(loc?' @ '+loc:''));
+    var info = { d: d, ok: false, err: '', inBad: false, outBad: false };
+    var inv   = $('in-'+d.k).value;
+    var outv  = $('out-'+d.k).value;
+    var lunch = parseInt($('lunch-'+d.k).value) || 0;
+    var loc   = $('loc-'+d.k).value.trim();
+
+    if (inv.trim() || outv.trim()) {
+      var inM = parseT(inv), outM = parseT(outv);
+      if (inv.trim() && inM === null) { info.inBad = true; info.err = 'Check time in'; }
+      else if (outv.trim() && outM === null) { info.outBad = true; info.err = 'Check time out'; }
+      else if (inM !== null && outM !== null) {
+        if (outM <= inM) { info.outBad = true; info.err = 'Out before in'; }
+        else {
+          var worked = outM - inM - lunch;
+          if (worked <= 0) { info.err = 'Check lunch'; }
+          else {
+            info.ok = true;
+            info.worked = worked;
+            info.earned = (worked / 60) * rate;
+            info.inM = inM; info.outM = outM; info.loc = loc;
+            res.totalMins += worked;
+            res.gross += info.earned;
+          }
+        }
+      }
+    }
+    res.days.push(info);
+  }
+
+  res.cut = res.gross * (pct / 100);
+  res.net = res.gross - res.cut;
+  return res;
+}
+
+function calc() {
+  var r = compute();
+  var rows = '';
+
+  for (var i = 0; i < r.days.length; i++) {
+    var x = r.days[i], k = x.d.k;
+    var payEl = $('pay-'+k);
+    $('in-'+k).classList.toggle('bad', x.inBad);
+    $('out-'+k).classList.toggle('bad', x.outBad);
+    $('in-'+k).classList.toggle('empty', !$('in-'+k).value);
+    $('out-'+k).classList.toggle('empty', !$('out-'+k).value);
+    $('err-'+k).textContent = x.err;
+    if (x.ok) {
+      payEl.textContent = money(x.earned);
+      payEl.classList.add('on');
+      $('hrs-'+k).textContent = toHrs(x.worked) + ' worked';
+      rows += '<div class="sum-row"><span>' + x.d.name + '</span><span class="val">' + toHrs(x.worked) + ' · ' + money(x.earned) + '</span></div>';
+    } else {
+      payEl.textContent = '—';
+      payEl.classList.remove('on');
+      $('hrs-'+k).textContent = '';
     }
   }
-  if (!lines.length) { toast('Nothing to copy yet!'); return; }
-  var th=Math.floor(totalMins/60), tm=totalMins%60;
-  lines.push('Total: '+(tm===0?th:th+'.'+Math.round(tm/60*10))+' hrs');
+
+  $('sumRows').innerHTML = rows;
+  $('totalHrs').textContent = r.totalMins ? toHrs(r.totalMins) : '0h';
+  $('grossPay').textContent = money(r.gross);
+  $('cutLbl').textContent = pctLabel() + ' reduction';
+  $('cutAmt').textContent = '−' + money(r.cut);
+  $('netLbl').textContent = 'After ' + pctLabel();
+  $('netPay').textContent = money(r.net);
+}
+
+// ── Copy ─────────────────────────────────
+function doCopy() {
+  var r = compute();
+  var lines = [];
+  for (var i = 0; i < r.days.length; i++) {
+    var x = r.days[i];
+    if (x.ok) lines.push(x.d.s + ' ' + to12(x.inM) + '-' + to12(x.outM) + (x.loc ? ' @ ' + x.loc : ''));
+  }
+  if (!lines.length) { toast('Nothing to copy yet'); return; }
+
+  var hrs = parseFloat((r.totalMins / 60).toFixed(2));
+  lines.push('Total: ' + hrs + ' hrs');
+
+  if ($('inclPay').checked) {
+    lines.push('Total: ' + money(r.gross));
+    lines.push(pctLabel() + ' reduction: −' + money(r.cut));
+    lines.push('After ' + pctLabel() + ': ' + money(r.net));
+  }
+
   var txt = lines.join('\n');
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(txt).then(function(){ flashBtn(); toast('Copied!'); }).catch(function(){ fallback(txt); });
+    navigator.clipboard.writeText(txt).then(function(){ flashBtn(); toast('Copied'); }).catch(function(){ fallback(txt); });
   } else { fallback(txt); }
 }
 
 function fallback(txt) {
   var ta = document.createElement('textarea');
   ta.value = txt;
-  ta.style.cssText='position:fixed;opacity:0;top:0;left:0;';
+  ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0;';
   document.body.appendChild(ta);
   ta.focus(); ta.select();
-  try { document.execCommand('copy'); } catch(e){}
+  try { document.execCommand('copy'); } catch(e) {}
   document.body.removeChild(ta);
-  flashBtn(); toast('Copied!');
+  flashBtn(); toast('Copied');
 }
 
 function flashBtn() {
-  var b = document.getElementById('copyBtn');
+  var b = $('copyBtn');
   b.classList.add('ok');
-  setTimeout(function(){ b.classList.remove('ok'); }, 1500);
+  setTimeout(function(){ b.classList.remove('ok'); }, 1400);
 }
 
 function toast(msg) {
-  var t = document.getElementById('toast');
+  var t = $('toast');
   t.textContent = msg;
   t.classList.add('on');
-  setTimeout(function(){ t.classList.remove('on'); }, 2200);
+  setTimeout(function(){ t.classList.remove('on'); }, 2000);
 }
 
 // Init
